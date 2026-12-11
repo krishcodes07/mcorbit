@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MCOrbit SMP — Official Website
+
+Official Next.js website for **MCOrbit SMP** (`mcorbit.bond`), a community-driven Minecraft multiplayer network featuring Survival, Lifesteal, OneBlock, and Parkour.
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, Turbopack, Cache Components)
+- **Language:** TypeScript & React 19
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/turbopack`)
+- **Typography:** `next/font/google` (`Barlow Condensed`, `Geist`, `Geist Mono`, `Silkscreen`)
+- **Motion & Icons:** `motion` (`motion/react`) & `lucide-react`
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the local Next.js development server |
+| `npm run build` | Create an optimized production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint across project source files |
 
-## Learn More
+## Configuration & Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+Server details, game modes, gallery metadata, joining instructions, FAQ entries, and community rules are centralized in [`lib/server-config.ts`](lib/server-config.ts).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Optional environment variables:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_MC_SERVER_IP` | `mcorbit.play.hosting` | Minecraft Java Edition server address |
+| `MC_SERVER_PORT` | `25565` | Server port used by status fallback |
+| `NEXT_PUBLIC_SITE_URL` | `https://mcorbit.bond` | Canonical URL for Open Graph, `sitemap.xml`, and `robots.txt` |
 
-## Deploy on Vercel
+## Live Server Status API
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+[`app/api/server-status/route.ts`](app/api/server-status/route.ts) provides a cached (`45s` TTL) server-side endpoint at `/api/server-status`:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Queries `api.mcstatus.io/v2/status/java/{host}` with a 5-second timeout.
+- Automatically falls back to `api.mcsrvstat.us/3/{host}` on failure.
+- Returns live online/offline status, player counts (`online` / `max`), detected version, MOTD, and server icon, or a safe `unavailable` state without fabricated numbers.
+
+## Project Structure
+
+```text
+app/
+  api/server-status/route.ts   # Cached Minecraft status Route Handler
+  rules/page.tsx               # Dedicated server rules page (/rules)
+  globals.css                  # Design tokens & reduced-motion rules
+  icon.png                     # Official MCOrbit tab icon
+  layout.tsx                   # Fonts, metadata, skip link & MotionProvider
+  page.tsx                     # Homepage
+  robots.ts                    # /robots.txt
+  sitemap.ts                   # /sitemap.xml
+components/                    # Modular UI sections & interactive widgets
+lib/server-config.ts           # Centralized server & content configuration
+public/images/                 # Logo and conceptual voxel world renders
+DESIGN.md                      # Design system & creative direction
+ASSETS.md                      # Visual asset inventory & replacement guide
+```
+
+## Design & Assets
+
+- See [`DESIGN.md`](DESIGN.md) for color tokens, typography scale, spacing rules, motion guidelines, and anti-slop criteria.
+- See [`ASSETS.md`](ASSETS.md) for the `public/images/` asset inventory and instructions for replacing conceptual renders with live in-game screenshots.
+
+---
+
+*MCOrbit SMP is an independent community server and is not affiliated with, endorsed by, or associated with Mojang Studios or Microsoft.*
